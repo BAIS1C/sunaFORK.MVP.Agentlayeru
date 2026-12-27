@@ -238,6 +238,7 @@
     "./input": "./src/primitives/input.tsx",
     "./input-group": "./src/primitives/input-group.tsx",
     "./input-otp": "./src/primitives/input-otp.tsx",
+    "./interaction-provider": "./src/primitives/interaction-provider.tsx",
     "./internal/account-hub/account-hub-entry": "./src/internal/account-hub/account-hub-entry.tsx",
     "./internal/account-hub/account-hub-location": "./src/internal/account-hub/account-hub-location.tsx",
     "./internal/account-hub/hub-sheet": "./src/internal/account-hub/hub-sheet.tsx",
@@ -1475,6 +1476,10 @@
       "./input-otp": {
         "types": "./dist/primitives/input-otp.d.ts",
         "import": "./dist/primitives/input-otp.js"
+      },
+      "./interaction-provider": {
+        "types": "./dist/primitives/interaction-provider.d.ts",
+        "import": "./dist/primitives/interaction-provider.js"
       },
       "./internal/account-hub/account-hub-entry": {
         "types": "./dist/internal/account-hub/account-hub-entry.d.ts",
