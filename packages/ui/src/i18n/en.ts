@@ -12143,6 +12143,13 @@ const catalog = {
       "no": "No"
     }
   },
+  "imageMenu": {
+    "copyImage": "Copy image",
+    "saveImage": "Save image",
+    "imageCopied": "Image copied",
+    "imageCopyFailed": "Couldn't copy the image",
+    "imageSaveFailed": "Couldn't save the image"
+  },
   "mediaViewer": {
     "title": "Preview",
     "close": "Close preview",
