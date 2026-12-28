@@ -1197,18 +1197,6 @@ const catalog = {
     }
   },
   "sidebar": {
-    "customizeSidebar": "Customize sidebar",
-    "customizeSidebarDescription": "Drag rows between the two groups.",
-    "resetSidebar": "Reset to default",
-    "reorderItem": "Reorder {name}",
-    "reorderHint": "Drag to reorder. Or press the up and down arrow keys; moving past More hides the row from the sidebar.",
-    "reorderAnnouncement": "{name}: {group}, position {position} of {total}",
-    "more": "More",
-    "inSidebar": "Sidebar",
-    "underMore": "More",
-    "sidebarEmpty": "Drag a row here to show it in the sidebar.",
-    "moreEmpty": "Drag a row here to move it under More.",
-    "moreCaption": "Rows under More open from the More menu, below the nav.",
     "goals": "Goals",
     "evals": "Evals",
     "referAndEarn": "Refer & Earn",
@@ -3962,7 +3950,7 @@ const catalog = {
       "text45808d75bf89": "Webhooks",
       "text45823eaac0c8": "Cookie",
       "text45989de49fb7": "Details",
-      "text45a12827a72e": "support help faq contact refund bug report issue question",
+      "text45a12827a72e": "support help faq contact refund bug report issue question feedback",
       "text45bfe4f17af7": "Browse the catalogue",
       "text45c4fc064e52": "Isolation",
       "text45eca4a01ff2": "Queued prompts may still send. Press Stop again to pause them.",
@@ -6546,7 +6534,6 @@ const catalog = {
       "text6312b4b9baf1": "Drive",
       "text5d1ac5e7432c": "Shared files",
       "text991f9b694b39": "files folders drive shared company my folder access share",
-      "texta37dd5ef6ef2": "Customize Sidebar",
       "text8c712bd7c1ec": "sidebar customize reorder hide show navigation rows",
       "text3fa17bba73e1": "This workspace has no plan yet. Pick a monthly amount of credits to run sessions. Every member shares one pool.",
       "text6821e42be2c1": "Your wallet is empty, so sessions can’t run. Add credits to keep compute and the latest AI models going — your plan is unaffected.",
@@ -7481,7 +7468,10 @@ const catalog = {
     "themesHeading": "Themes",
     "wallpapersHeading": "Wallpapers",
     "appearanceSettings": "Appearance settings",
-    "searchWallpapers": "Search wallpapers..."
+    "searchWallpapers": "Search wallpapers...",
+    "autoReview": "Auto review",
+    "agentSettings": "Agent settings",
+    "downloadApps": "Download apps"
   },
   "customProvider": {
     "intro": "Endpoints the catalogue does not carry.",
