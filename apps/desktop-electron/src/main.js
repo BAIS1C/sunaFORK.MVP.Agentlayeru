@@ -76,7 +76,7 @@ const { explainNetError, hostOf, normalizeInstanceUrl } = require('./instance-ru
 const { createInstanceStore } = require('./instance-store');
 const { isConfiguredAppUrl, isTrustedAppSender } = require('./native-sender');
 const { isAppPath, isPreviewHost, isStripeHostedPage } = require('./nav-rules');
-const { rendererGoneNeedsRecovery } = require('./renderer-recovery');
+const { rendererGoneDetail, rendererGoneNeedsRecovery, watchHeapUse } = require('./renderer-recovery');
 const { ignoreClosedOutput, setupCrashTelemetry } = require('./crash-telemetry');
 const { NAVIGATION_SHORTCUTS, historyTarget } = require('./navigation');
 const {
@@ -841,13 +841,14 @@ function createMainWindow(restored = restoredWindowState()) {
 
   // A renderer that crashes, is killed, or runs out of memory leaves only the
   // window background: no page, no script, no in-app exit. Offer a way back.
+  const takeHeapUse = watchHeapUse(mainWindow.webContents);
   mainWindow.webContents.on('render-process-gone', (_event, details) => {
     if (!rendererGoneNeedsRecovery(details)) return;
     console.warn(`[kortix] renderer gone: ${details?.reason} (exit ${details?.exitCode}).`);
     // A page that cannot render must not be the page the next launch opens.
     lastPlace = null;
     schedulePersist();
-    reportCrash?.('renderer', `${details?.reason || 'unknown'} (exit ${details?.exitCode ?? 'unknown'})`);
+    reportCrash?.('renderer', rendererGoneDetail(details, takeHeapUse()));
     if (!mainWindow || mainWindow.isDestroyed()) return;
     void dialog
       .showMessageBox(mainWindow, {
