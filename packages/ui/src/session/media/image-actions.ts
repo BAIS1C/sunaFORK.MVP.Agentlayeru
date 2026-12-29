@@ -72,8 +72,8 @@ async function readImage(src: string): Promise<Blob> {
 }
 
 /** The clipboard takes PNG only, so any other type is drawn once and written as PNG. */
-async function readImageAsPng(src: string): Promise<Blob> {
-  const blob = await readImage(src);
+async function asPng(read: Promise<Blob>): Promise<Blob> {
+  const blob = await read;
   if (blob.type === 'image/png') return blob;
   const url = URL.createObjectURL(blob);
   try {
@@ -94,8 +94,11 @@ async function readImageAsPng(src: string): Promise<Blob> {
 }
 
 /** Puts the picture itself on the clipboard. The write starts inside the click, which Safari requires. */
-export async function copyImage(src: string): Promise<void> {
-  await navigator.clipboard.write([new ClipboardItem({ 'image/png': readImageAsPng(src) })]);
+export const copyImage = (src: string): Promise<void> => copyImageBytes(readImage(src));
+
+/** The same for an image whose bytes are read another way. */
+export async function copyImageBytes(read: Promise<Blob>): Promise<void> {
+  await navigator.clipboard.write([new ClipboardItem({ 'image/png': asPng(read) })]);
 }
 
 /** Saves the image with its original bytes. */
