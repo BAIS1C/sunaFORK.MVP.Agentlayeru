@@ -45,7 +45,7 @@ import { PageList } from '@/components/kortix/page-list';
 import { useToast } from '@/components/kortix/toast-provider';
 import { InboxFilterSheet, type InboxFilterSheetRef } from '@/components/notifications/InboxFilterSheet';
 import { InboxRow } from '@/components/notifications/InboxRow';
-import { useCoveringRoute, useProjectRoute } from '@/components/session/ProjectRoutes';
+import { useCoveringRoute, useProjectDrawerOpen, useProjectRoute } from '@/components/session/ProjectRoutes';
 import { Button } from '@/components/ui/button';
 import { Icon } from '@/components/ui/icon';
 import { Text } from '@/components/ui/text';
@@ -109,11 +109,14 @@ function menuItems(facets: InboxFacet[], view: InboxView, active: boolean, on: {
 
 export function InboxPage() {
   const { openDrawer } = useProjectRoute();
+  const isDrawerOpen = useProjectDrawerOpen();
+  // Previews run and the inbox polls only while this page is in front.
+  const focused = useIsFocused();
   // A session opened from the drawer or from a row replaces this page with the view.
   useCoveringRoute();
   const { user } = useAuthContext();
   const toast = useToast();
-  const inbox = useNotificationInbox({ userId: user?.id, limit: NOTIFICATION_INBOX_LIMIT });
+  const inbox = useNotificationInbox({ userId: user?.id, limit: NOTIFICATION_INBOX_LIMIT, poll: focused });
   const pages = useNotificationPages({ userId: user?.id });
   const view = useInboxViewStore((s) => s.view);
   const setView = useInboxViewStore((s) => s.setView);
@@ -158,9 +161,20 @@ export function InboxPage() {
     const unread = item.rows.filter((row) => !row.read).map((row) => row.id);
     if (unread.length > 0) inboxRef.current.markRead(unread).catch(() => {});
   }, []);
+  const [markingAll, setMarkingAll] = React.useState(false);
+  const markingAllRef = React.useRef(false);
   const markAllRead = () => {
+    if (markingAllRef.current) return;
+    markingAllRef.current = true;
+    setMarkingAll(true);
     haptics.tap();
-    inbox.markAllRead().catch(() => toast.error('Unable to mark notifications as read. Try again.'));
+    inbox
+      .markAllRead()
+      .catch(() => toast.error('Unable to mark notifications as read. Try again.'))
+      .finally(() => {
+        markingAllRef.current = false;
+        setMarkingAll(false);
+      });
   };
   const openItem = React.useCallback(
     (item: Item) => {
@@ -192,8 +206,6 @@ export function InboxPage() {
     });
   }, []);
 
-  // Previews run only for rows on screen, while this page is in front.
-  const focused = useIsFocused();
   const [slots] = React.useState(createPreviewSlots);
   const [visible, setVisible] = React.useState<ReadonlySet<string>>(() => new Set());
   // FlatList refuses a changed `onViewableItemsChanged`: keep one function.
@@ -241,6 +253,7 @@ export function InboxPage() {
                 variant="ghost"
                 size={HEADER_BUTTON_SIZE}
                 className="rounded-full"
+                disabled={markingAll}
                 onPress={markAllRead}
                 accessibilityLabel="Mark all as read">
                 <Icon as={ChecksIcon} size={HEADER_ICON_SIZE} className="text-foreground" />
@@ -274,7 +287,8 @@ export function InboxPage() {
 
       <PageContent>
         <PageList<Entry>
-          isLoading={pending}
+          // One loader at a time: none under the open drawer.
+          isLoading={pending && !isDrawerOpen}
           errorMessage={inbox.isError && !inbox.data ? 'Unable to load your inbox.' : null}
           onRetry={() => void refetch()}
           onRefresh={refresh}

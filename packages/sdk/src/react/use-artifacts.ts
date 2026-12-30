@@ -30,8 +30,11 @@ import { qk } from './query-keys';
 export function useArtifacts(
   projectId: string | null | undefined,
   filter: ListArtifactsOptions = {},
-  /** `live: false` reads the list once, does not poll, and fails quietly: a page that shows many small lists. */
-  options: { live?: boolean } = {},
+  /**
+   * `live: false` reads the list once, does not poll, and fails quietly: a page that shows many small lists.
+   * `poll: false` pauses the interval only: a page that is covered.
+   */
+  options: { live?: boolean; poll?: boolean } = {},
 ) {
   return useQuery({
     queryKey: qk.project.artifactList(projectId ?? '', JSON.stringify(filter)),
@@ -47,7 +50,7 @@ export function useArtifacts(
       return previousFolder === filter.folder_id || (rootScope(previousFolder) && rootScope(filter.folder_id)) ? prev : undefined;
     },
     ...contract('inventory'),
-    refetchInterval: options.live === false ? false : 10_000,
+    refetchInterval: options.live === false || options.poll === false ? false : 10_000,
     refetchIntervalInBackground: false,
   });
 }

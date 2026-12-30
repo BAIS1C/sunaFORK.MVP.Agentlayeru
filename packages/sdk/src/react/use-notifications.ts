@@ -52,12 +52,13 @@ export function notificationInboxQueryOptions(
   userId: string | null | undefined,
   limit: number = DEFAULT_INBOX_LIMIT,
   enabled = true,
+  poll = true,
 ) {
   return {
     queryKey: qk.notifications.inbox(userId, limit),
     enabled: enabled && !!userId,
     ...contract('inventory'),
-    refetchInterval: 60_000,
+    refetchInterval: poll ? 60_000 : (false as const),
     refetchIntervalInBackground: false,
     refetchOnWindowFocus: true,
   };
@@ -95,6 +96,8 @@ export interface UseNotificationInboxOptions {
   limit?: number;
   /** The caller's own gate, ANDed with `userId`. */
   enabled?: boolean;
+  /** Run the 60 s interval poll. `false` pauses only the interval while keeping cached data. Default `true`. */
+  poll?: boolean;
 }
 
 /**
@@ -106,7 +109,7 @@ export function useNotificationInbox(options: UseNotificationInboxOptions) {
   const limit = options.limit ?? DEFAULT_INBOX_LIMIT;
   const key = qk.notifications.inbox(options.userId, limit);
   const query = useQuery<InboxNotificationPage>({
-    ...notificationInboxQueryOptions(options.userId, limit, options.enabled ?? true),
+    ...notificationInboxQueryOptions(options.userId, limit, options.enabled ?? true, options.poll ?? true),
     queryFn: ({ signal }) => listNotifications({ limit }, { signal }),
   });
   const mark = useMutation({

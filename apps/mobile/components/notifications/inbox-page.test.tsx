@@ -24,17 +24,21 @@ const reads: string[][] = [];
 const asked: string[] = [];
 const opened: unknown[] = [];
 const viewed: unknown[] = [];
+let focused = true;
+let drawerOpen = false;
+let markAll: () => Promise<void> = async () => {};
+const inboxOptions: Record<string, unknown>[] = [];
 
 mock.module('react-native', () => ({
   View: host('view'), Pressable: host('pressable'), Platform: { OS: 'android' }, BackHandler: { addEventListener: () => ({ remove: noop }) },
 }));
 mock.module('react-native-reanimated', () => ({ default: { View: host('view') } }));
 mock.module('react-native-safe-area-context', () => ({ useSafeAreaInsets: () => ({ top: 0, bottom: 0 }) }));
-mock.module('expo-router', () => ({ useIsFocused: () => true }));
+mock.module('expo-router', () => ({ useIsFocused: () => focused }));
 mock.module('@kortix/sdk/react', () => ({
-  useNotificationInbox: () => ({
+  useNotificationInbox: (options: Record<string, unknown>) => (inboxOptions.push(options), {
     data: failed ? undefined : { notifications: rows }, isError: failed, unreadCount: rows.filter((row) => !row.read).length,
-    refetch: async () => {}, markAllRead: async () => {}, markRead: async (ids: string[]) => void reads.push(ids),
+    refetch: async () => {}, markAllRead: () => markAll(), markRead: async (ids: string[]) => void reads.push(ids),
   }),
   useNotificationPages: () => ({
     data: { pages: older.map((notifications) => ({ notifications })) }, hasNextPage, isFetching: false, isFetchingNextPage: false,
@@ -43,7 +47,7 @@ mock.module('@kortix/sdk/react', () => ({
   useArtifacts: (projectId: string | null, filter: { session_id: string }) => ({ data: projectId ? made[filter.session_id] : undefined }),
 }));
 mock.module('@/components/artifacts/kind-icons', () => ({ artifactIcon: () => Empty }));
-mock.module('@/components/artifacts/library-thumbnail', () => ({ ArtifactThumbnail: ({ artifact, box }: Props) => React.createElement('thumb', { artifact, box }) }));
+mock.module('@/components/artifacts/library-thumbnail', () => ({ ArtifactThumbnail: ({ artifact, variant }: Props) => React.createElement('thumb', { artifact, variant }) }));
 mock.module('@/components/kortix/avatar', () => ({ Avatar: Empty }));
 mock.module('@/components/kortix/count-badge', () => ({ CountBadge: ({ count }: Props) => React.createElement('count', {}, String(count)) }));
 mock.module('@/components/kortix/header-button', () => ({ HEADER_BUTTON_SIZE: 'icon', HEADER_ICON_SIZE: 20 }));
@@ -70,7 +74,7 @@ mock.module('@/components/kortix/sheet', () => ({
 mock.module('@/components/kortix/sheet-parts', () => ({ SheetScrollView: Pass }));
 mock.module('@/components/kortix/sheet-push', () => ({ POP_IN: undefined, PUSH_IN: undefined, SheetBackButton: host('back') }));
 mock.module('@/components/kortix/toast-provider', () => ({ useToast: () => ({ error: noop }) }));
-mock.module('@/components/session/ProjectRoutes', () => ({ useCoveringRoute: noop, useProjectRoute: () => ({ openDrawer: noop }) }));
+mock.module('@/components/session/ProjectRoutes', () => ({ useCoveringRoute: noop, useProjectDrawerOpen: () => drawerOpen, useProjectRoute: () => ({ openDrawer: noop }) }));
 mock.module('@/components/ui/button', () => ({ Button: host('button') }));
 mock.module('@/components/ui/icon', () => ({ Icon: Empty }));
 mock.module('@/components/ui/text', () => ({ Text: host('text') }));
@@ -101,7 +105,8 @@ const text = () => JSON.stringify(tree.toJSON());
 
 beforeEach(() => {
   rows = []; older = []; hasNextPage = false; failed = false; made = {};
-  reads.length = asked.length = opened.length = viewed.length = 0;
+  reads.length = asked.length = opened.length = viewed.length = inboxOptions.length = 0;
+  focused = true; drawerOpen = false; markAll = async () => {};
   useInboxViewStore.getState().reset();
 });
 afterEach(async () => { await act(async () => tree?.unmount()); });
@@ -194,4 +199,27 @@ test('empty, no match and failed say so', async () => {
   failed = true;
   await act(async () => tree.update(<InboxPage />));
   expect(text()).toContain('Unable to load your inbox.');
+});
+
+test('the inbox polls only while the page is in front', async () => {
+  await show();
+  expect(inboxOptions.at(-1)).toMatchObject({ userId: 'synthetic-user', poll: true });
+  await act(async () => tree.unmount());
+  focused = false;
+  await show();
+  expect(inboxOptions.at(-1)).toMatchObject({ userId: 'synthetic-user', poll: false });
+});
+
+test('a double tap on Mark all as read sends one request', async () => {
+  let calls = 0;
+  let done = noop;
+  markAll = () => new Promise<void>((resolve) => { calls += 1; done = resolve; });
+  rows = [note('1', { read: false })];
+  await show();
+  const button = labelled('Mark all as read');
+  await act(async () => { button.props.onPress(); button.props.onPress(); });
+  expect(calls).toBe(1);
+  expect(labelled('Mark all as read').props.disabled).toBe(true);
+  await act(async () => done());
+  expect(labelled('Mark all as read').props.disabled).toBe(false);
 });

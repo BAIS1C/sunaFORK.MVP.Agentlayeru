@@ -12,7 +12,7 @@ import { useArtifacts } from '@kortix/sdk/react';
 import type { InboxItem } from '@kortix/shared/notification-inbox';
 
 import { artifactIcon } from '@/components/artifacts/kind-icons';
-import { ArtifactThumbnail, type ThumbnailBox } from '@/components/artifacts/library-thumbnail';
+import { ArtifactThumbnail, type LibraryThumbnailVariant } from '@/components/artifacts/library-thumbnail';
 import { Avatar } from '@/components/kortix/avatar';
 import { CountBadge } from '@/components/kortix/count-badge';
 import { Reveal } from '@/components/kortix/reveal';
@@ -95,8 +95,8 @@ export const InboxRow = React.memo(function InboxRow({ item, now, live, open, pr
   const [all, setAll] = React.useState(false);
   const shown = all ? outcomes : outcomes.slice(0, FIRST_TILES);
 
-  const picture = (outcome: Artifact, box: ThumbnailBox) => (
-    <ArtifactThumbnail artifact={outcome} icon={artifactIcon(outcome)} live={live} box={box} {...previews} />
+  const picture = (outcome: Artifact, variant: LibraryThumbnailVariant) => (
+    <ArtifactThumbnail artifact={outcome} icon={artifactIcon(outcome)} live={live} variant={variant} {...previews} />
   );
 
   return (
@@ -144,7 +144,7 @@ export const InboxRow = React.memo(function InboxRow({ item, now, live, open, pr
             hitSlop={SLOT_HIT}
             style={SLOT}
             className="active:opacity-70">
-            {picture(first, 'row')}
+            {picture(first, 'inbox')}
           </Pressable>
         ) : null}
         {first && several ? (
@@ -165,7 +165,7 @@ export const InboxRow = React.memo(function InboxRow({ item, now, live, open, pr
               <>
                 <View className={SHEET} style={{ left: 10, right: 10, top: -7, height: SLOT.height }} />
                 <View className={SHEET} style={{ left: 5, right: 5, top: -3.5, height: SLOT.height }} />
-                {picture(first, 'row')}
+                {picture(first, 'inbox')}
                 <View className="absolute bottom-1 right-1 rounded-[5px] bg-background" pointerEvents="none">
                   <CountBadge count={outcomes.length} />
                 </View>
@@ -186,7 +186,7 @@ export const InboxRow = React.memo(function InboxRow({ item, now, live, open, pr
               accessibilityHint="Opens the file"
               style={{ width: '50%', paddingHorizontal: 6, paddingBottom: 12 }}
               className="active:opacity-70">
-              {picture(outcome, 'tile')}
+              {picture(outcome, 'inbox-tile')}
               <View className="mt-1.5 flex-row items-center gap-1.5">
                 <Icon as={artifactIcon(outcome)} size={14} className="text-muted-foreground" />
                 <Text numberOfLines={1} className="shrink text-[13px] leading-[18px] text-muted-foreground">
